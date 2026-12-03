@@ -144,11 +144,11 @@ for chunk in stream:
 
 - 默认 **thinking 开启**。关闭方式（本地部署，非 Qwen Cloud）：
   ```python
-  extra_body={"chat_template_kwargs": {"enable_thinking": False}}
+  extra_body = {"chat_template_kwargs": {"enable_thinking": False}}
   ```
 - **保留思考**：默认 `preserve_thinking=True`，会保留历史消息中所有思考块（完整推理轨迹），对 agent 场景有益，且优化 KV 缓存利用率。只想保留最近一条的思考块时：
   ```python
-  extra_body={"chat_template_kwargs": {"preserve_thinking": False}}
+  extra_body = {"chat_template_kwargs": {"preserve_thinking": False}}
   ```
 - 思考深度可用 `reasoning_effort`（low / medium / high / xhigh）调节 — 本服务器已支持（`supports_reasoning_effort: true`）。
 
@@ -327,13 +327,15 @@ with open("photo.jpg", "rb") as f:
 
 resp = client.chat.completions.create(
     model="muse-glimmer-30b-local",
-    messages=[{
-        "role": "user",
-        "content": [
-            {"type": "text", "text": "描述这张图片"},
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-        ],
-    }],
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "描述这张图片"},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+            ],
+        }
+    ],
     max_tokens=500,
 )
 print(resp.choices[0].message.content)

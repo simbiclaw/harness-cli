@@ -108,13 +108,15 @@ with open("photo.jpg", "rb") as f:
 
 resp = client.chat.completions.create(
     model="gemma-4-26b-mtp-local",
-    messages=[{
-        "role": "user",
-        "content": [
-            {"type": "text", "text": "描述这张图片"},
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-        ],
-    }],
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "描述这张图片"},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+            ],
+        }
+    ],
     max_tokens=500,
 )
 print(resp.choices[0].message.content)
@@ -288,13 +290,15 @@ with open("photo.jpg", "rb") as f:
 
 resp = client.chat.completions.create(
     model="gemma-4-12b-mtp-local",
-    messages=[{
-        "role": "user",
-        "content": [
-            {"type": "text", "text": "描述这张图片"},
-            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-        ],
-    }],
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "描述这张图片"},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+            ],
+        }
+    ],
     max_tokens=500,
 )
 print(resp.choices[0].message.content)
