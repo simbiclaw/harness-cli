@@ -83,7 +83,8 @@ Each profile is a complete, self-contained measurement unit. It combines lexical
 _rubric/
   profiles/
     customer-emotion.yaml       # anger, anxiety, resignation, confusion
-    agent-attitude.yaml          # politeness, warmth, patience, hostility
+    agent-attitude.yaml          # dims follow the producing engine vocabulary
+                                 # (亲切/敷衍/不耐烦/机械化/中性 — see D18.1)
     agent-competence.yaml        # knowledge, procedural accuracy
     interaction-quality.yaml     # turn-taking, objection handling, confirmation
   acoustic/
@@ -123,6 +124,8 @@ _rubric/
 profile: "customer-emotion"
 description: "全通话客户情绪测量——独立于 25 项质检规则"
 version: "1.0.0"
+calibration_status: "placeholder"   # D18.1: placeholder | calibrated
+calibration_ref: null               # D18.1: 校准记录 sha；未标定时为 null
 
 dimensions:
   anger:
@@ -216,6 +219,14 @@ unknown_unknown_gating:
 #       dimensions_used: [anxiety, confusion]
 #       for_signals: [F1, E1]
 ```
+
+### D18.1 (2026-09-27, human-approved): as-built agent-attitude vocabulary + paired calibration fields
+
+Two amendments, human-approved 2026-09-27 (stack division: profiles authored by stack-a, consumed by audio2tree/B-stack):
+
+1. **agent-attitude dimension vocabulary follows the producing engine.** The profile's dimensions are 亲切 / 敷衍 / 不耐烦 / 机械化 / 中性 (stack-a `服务态度标签` v2 contract, the sole deterministic implementation). The design-time names politeness / warmth / patience / hostility (D17 comment, and any earlier mention) are superseded as examples. The profile DELEGATES computation to the engine column — it carries the mapping, gating rules and L1 lexicon references, and must not re-derive (no 口径副本). English lexicon filenames remain content containers; their mapping onto the five dimensions is authoring detail.
+
+2. **Paired calibration fields on every profile.** `calibration_status: placeholder | calibrated` plus `calibration_ref: <sha | null>`. Consumers distinguish 未标定/已标定 by reading the REF, not the reason set (mirrors the U13-v2 consumption rule). A `placeholder` profile must not back 「是」 verdicts. Initial state: placeholder / null everywhere, per the registry discipline (honest-unknown, never silent calibration).
 
 ## Lexicon Entry Schema (per D13-D15)
 

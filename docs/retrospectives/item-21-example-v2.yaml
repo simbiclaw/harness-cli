@@ -4,7 +4,7 @@
 #
 # Compiled by: 9003 soft-criteria compiler
 # Inputs: rubric_com_hotline.md :: Item 21, 营销触发-reconciled.yaml (marketing_scripts only)
-# Dimension: 业务引导 (Commercial Guidance), weight: 1x
+# Dimension: Proactive Value (主动增值), weight: 1x
 # Gap type: calibration_surface_form
 # auto_final_allowed: false (AUTH-9)
 
@@ -18,7 +18,7 @@ companion_document: "营销触发-reconciled.yaml"
 gap_type: "calibration_surface_form"
 auto_final_allowed: false  # AUTH-9: manifest must cover failure surface first
 
-dimension: "业务引导"
+dimension: "Proactive Value"
 dimension_weight: 1.0
 deduction_weight: 1.0
 
