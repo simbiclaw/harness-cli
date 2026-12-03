@@ -2,7 +2,7 @@
 
 **Model:** Muse Glimmer-30B (Meta Superintelligence Lab, Apache 2.0, Aug 2026)
 **Backend:** ExecuTorch MLX (Apple Silicon) + DFlash speculative decoding
-**Access point:** `http://192.168.3.55:4000` (LiteLLM proxy) → ExecuTorch worker on `:8082`
+**Access point:** `http://192.168.3.231:4000` (LiteLLM proxy) → ExecuTorch worker on `:8082`
 **Model ID:** `muse-glimmer-30B`
 **Auth:** `Authorization: Bearer sk-1234`
 
@@ -40,7 +40,7 @@ use guardrails (human-in-the-loop for irreversible actions).
 
 | Item | Value |
 |---|---|
-| Base URL | `http://192.168.3.55:4000` (LiteLLM) |
+| Base URL | `http://192.168.3.231:4000` (LiteLLM) |
 | API | OpenAI-compatible `POST /v1/chat/completions` |
 | Auth header | `Authorization: Bearer sk-1234` |
 | Model ID | `muse-glimmer-30B` |
@@ -55,7 +55,7 @@ use guardrails (human-in-the-loop for irreversible actions).
 Smoke test:
 
 ```sh
-curl http://192.168.3.55:4000/v1/chat/completions \
+curl http://192.168.3.231:4000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer sk-1234' \
   -d '{"model":"muse-glimmer-30B",
@@ -82,7 +82,7 @@ in the system prompt as `Reasoning strength: <value>`.
 
 ```sh
 # Option A — chat_template_kwargs (recommended for this backend)
-curl http://192.168.3.55:4000/v1/chat/completions \
+curl http://192.168.3.231:4000/v1/chat/completions \
   -H 'Content-Type: application/json' -H 'Authorization: Bearer sk-1234' \
   -d '{"model":"muse-glimmer-30B",
        "messages":[{"role":"user","content":"Solve this differential equation: ..."}],
@@ -152,7 +152,7 @@ native ATEM output into OpenAI-compatible `tool_calls`.
 OpenAI-compatible endpoint:
 
 ```sh
-curl http://192.168.3.55:4000/v1/chat/completions \
+curl http://192.168.3.231:4000/v1/chat/completions \
   -H 'Content-Type: application/json' -H 'Authorization: Bearer sk-1234' \
   -d '{
     "model": "muse-glimmer-30B",

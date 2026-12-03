@@ -37,6 +37,9 @@ htmlcov/
 # Verifier subagent run logs (kept locally, not committed).
 .claude/verifier-runs/
 
+# Local Claude settings (permission allowlists can embed bearer keys).
+.claude/settings.local.json
+
 # Brainstorming / visual companion artifacts.
 .superpowers/
 
@@ -46,3 +49,4 @@ htmlcov/
 .vscode/
 *.swp
 *~
+/.worktrees

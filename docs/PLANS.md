@@ -8,13 +8,41 @@ ExecPlans are the unit of feature-scale work for this project. Architectural dec
 
 A living document capturing one unit of feature-scale work. Written *before* execution begins, edited continuously *during* execution, archived *after* shipping. It is the single source of truth for: why this work, what it produces, what was decided along the way, what surprised us, and how it ended up.
 
-ExecPlans are not specs handed down. The agent executing the plan also keeps it current. State that lives only in chat or only in git log cannot survive a fresh session.
+ExecPlans are not specs handed down. The agent executing the plan also keeps it current. State that lives only in chat or only in git log cannot survive a fresh session. Where a feature has a spec (see "Spec-backed plans" below), the plan is the implementation contract beneath it: it cites the spec's requirement and scenario IDs and never restates them.
 
 ## File location and lifecycle
 
 A new ExecPlan lives at `docs/exec-plans/active/NNNN-<slug>.md`, where `NNNN` is the next free four-digit number. When work ships, the file moves to `docs/exec-plans/completed/`. If cancelled or absorbed, it moves to `docs/exec-plans/archived/` with a final entry in Outcomes & Retrospective explaining why.
 
 A plan is created when work is at least feature-sized: more than one commit, more than one logical step, or any work touching a Tier C path. One-line typo fixes do not need a plan. A new subcommand, a config schema change, a refactor across modules, anything user-visible: yes.
+
+## Spec-backed plans
+
+A plan may sit beneath a feature spec that lives in `docs/product-specs/<app>/<slug>.md`. The spec is authored and qualified outside the repo (against the spec-kit spec template, with its qualification checklist) and dropped in as a finished file, so no spec-kit command writes it. Spec-backed plans are recommended when the feature has user-observable behavior that a tester must be able to derive tests from without asking the author; they are optional otherwise. A plan without a spec is valid exactly as before, and every rule in this section is additive: it never changes the eight required sections or their numbering.
+
+The layering rule is the one spec-kit uses. The spec says what users need and why, with numbered requirements (`FR-001`), prioritized user stories with Given/When/Then scenarios, measurable success criteria (`SC-001`), an explicit Out of Scope list and numbered Assumptions. It names no module, file path, schema or technology. The plan says how: architecture, File Scope, milestones, decisions. Principles that govern every feature live in the constitution (`.specify/memory/constitution.md`), which points at `docs/conventions/` and `docs/adr/` instead of copying them.
+
+**Layout.** The ExecPlan stays the canonical file, so every tool that reads `docs/exec-plans/active/*.md` keeps working. Beside it sits a spec-kit feature directory of the same name. Two relative symlinks connect it: `plan.md` makes the ExecPlan the spec-kit plan, and `spec.md` points at the product spec, which stays the single copy of the requirements:
+
+```
+docs/product-specs/<app>/<slug>.md             the spec (persistent; may outlive and precede plans)
+docs/exec-plans/active/NNNN-<slug>.md          the ExecPlan (canonical; this rubric)
+docs/exec-plans/active/NNNN-<slug>/            the spec-kit feature directory
+    plan.md -> ../NNNN-<slug>.md               symlink: the ExecPlan is the spec-kit plan
+    spec.md -> ../../../product-specs/<app>/<slug>.md    symlink: the product spec
+    research.md  data-model.md  quickstart.md  contracts/  checklists/requirements.md
+```
+
+Spec-kit commands find the directory through `SPECIFY_FEATURE_DIRECTORY` (or `feature_directory` in `.specify/feature.json`). The file and its directory move together between `active/`, `completed/` and `archived/`; both symlinks are relative and the directory stays at the same depth, so they survive the move. Create the ExecPlan from the plan-template override first, then the directory and symlinks (the script does all three), then run the commands; spec-kit skips its template copy when `plan.md` already exists. A spec has exactly one plan, for its whole life, including across lifecycle directories. Scope that grows after the plan exists is added to that plan's Milestones and logged in the Decision Log; it does not open a second plan. `scripts/new-execplan.sh <app> <slug>` creates the file, directory and symlinks, picks the next free number, and refuses when any plan already cites the spec. The product spec carries the `verification-status:` field and the `PRODUCT_SENSE.md` link that `docs/product-specs/index.md` requires.
+
+**What each spec-kit command is for here.** `/speckit-constitution` runs once per project. `/speckit-clarify` runs on the dropped-in spec as an independent ambiguity pass; its answers are written back through the symlink into the product spec. `/speckit-plan` then fills Technical Context and Constitution Check, researches unknowns and writes the design artifacts. `/speckit-specify` is not used, because the spec arrives finished. `/speckit-tasks`, `/speckit-implement` and `/speckit-converge` are not used: milestones are the unit of work, the PEV loop replaces implement, and the Verifier replaces converge. No `tasks.md` is created, so there is one checkbox ledger (Progress) and not two. `/speckit-analyze` requires `tasks.md` and is therefore not used; spec-to-plan consistency is carried by the Traceability table in Milestones.
+
+**Rules.**
+
+- Run `/speckit-plan` once, before the first milestone starts. Afterwards the plan is edited directly and each change is logged in the Decision Log, because the command would otherwise rewrite sections the agent has been maintaining.
+- The spec is qualified before planning starts: no `[NEEDS CLARIFICATION]` marker remains, and the qualification result is linked from Purpose. A spec change after planning begins is a Decision Log entry citing the spec path, followed by an update to the Traceability table; if it changes a CLI surface, config schema or on-disk format, it is Tier C as usual.
+- `research.md` is evidence, not the log. Phase 0 decisions are summarized in the plan's Decision Log with `Source: <bundle>/research.md#<heading>`, reworded to pass the forbidden-phrase test.
+- The spec never moves when a plan completes: plans archive, product specs persist. On completion the spec's `verification-status:` is updated to reflect what shipped.
 
 ## Required sections, in order
 
@@ -23,6 +51,8 @@ Empty sections are kept (with an italic note explaining the absence) rather than
 ### 1. Purpose
 
 One paragraph. Prose. What user-visible problem does this work solve, and why now? If you cannot write this paragraph without referring to internal architecture, the plan is too low-level — split it.
+
+A spec-backed plan follows the paragraph with two lines: `**Spec:**` linking `docs/product-specs/<app>/<slug>.md`, and `**Spec qualification:**` naming the date and verdict recorded in `NNNN-<slug>/checklists/requirements.md`.
 
 ### 2. Big Picture
 
@@ -44,6 +74,14 @@ Example:
 
 Plans without a `**File Scope:**` block are flagged as needing one — the detection is advisory, not blocking, but the absence itself is reported.
 
+A spec-backed plan adds three `###` subsections inside Big Picture, after the File Scope block, mirroring the spec-kit plan template:
+
+- `### Technical Context` — one `Key: value` line each for language and version, primary dependencies, storage, testing, target platform, project type, performance goals, constraints and scale. A value that is unknown is resolved in `research.md` and logged, or, if it is a Tier C question, parked in Awaiting Steering. No `NEEDS CLARIFICATION` remains once the first milestone starts.
+- `### Constitution Check` — each constitution gate with pass or fail and the convention or ADR it comes from. It is checked before research and again after design.
+- `### Complexity Tracking` — present only when a gate fails and is justified: the violation, why it is needed, and the simpler alternative rejected.
+
+The spec-kit "Project Structure" source tree is the File Scope block; it is not repeated.
+
 ### 3. Milestones
 
 A numbered list. Each milestone is a coherent shippable unit, typically one to five commits. Each milestone has:
@@ -55,6 +93,8 @@ A numbered list. Each milestone is a coherent shippable unit, typically one to f
 For a CLI, the typical Acceptance Test invokes the CLI as a subprocess via `subprocess.run([...])` and asserts on exit code and stdout/stderr. See `docs/conventions/verification-floor.md` for what counts.
 
 Milestones are sized so the agent can complete one without exhausting context. If a milestone is too big, split it.
+
+A spec-backed plan adds two things. Each milestone carries a `Satisfies:` line listing the `FR-` and `SC-` IDs it delivers (`Satisfies: none — <reason>` for pure infrastructure) and a `Scenarios:` line listing the Given/When/Then scenarios from the spec its Acceptance Test exercises. The test name or docstring cites at least one of those scenario IDs. Before the first milestone, a `### Traceability` table lists every `FR-` and `SC-` ID against the milestone that satisfies it and the Acceptance Test that proves it; an ID with no milestone, or a milestone citing an ID the spec does not define, is a plan defect. Per the promotion rule this check starts as documentation and moves to a structural test when it is first violated twice.
 
 ### 4. Progress
 
@@ -100,7 +140,7 @@ If the plan surfaces patterns that recur across plans, write a cross-plan retros
 
 ## Style rules
 
-- **Prose over lists** outside Progress and Milestones. Bullets fragment thought; prose forces you to articulate the *why*. The two exceptions are sections where structure matters more than reasoning.
+- **Prose over lists** outside Progress and Milestones. Bullets fragment thought; prose forces you to articulate the *why*. The two exceptions are sections where structure matters more than reasoning. A spec-backed plan adds four narrow ones: the Technical Context lines, the Constitution Check gates, the Complexity Tracking table and the Traceability table.
 - **One fenced markdown block max** per file. ExecPlans are read inside other tools that may not handle nested fences gracefully.
 - **Self-contained**. Every term of art used in the plan is defined either in the plan or in a linked file. Assume the next reader is a fresh agent or a fresh human with no chat-transcript memory.
 - **Edited during execution**, not just at start and end. The Decision Log and Surprises sections grow as work proceeds. Plans untouched for days are suspicious; the doc-gardener flags them.
@@ -111,13 +151,14 @@ If the plan surfaces patterns that recur across plans, write a cross-plan retros
 - **Not an ADR**. Architectural decisions that outlive a single feature go in `docs/adr/`. The plan's Decision Log can reference an ADR, but doesn't replace one.
 - **Not a substitute for code review**. The plan tracks decisions and progress; the Acceptance Tests prove correctness.
 - **Not a status report for the human**. The human reads commit messages and Progress checkboxes for status. The plan's audience is the *next agent that picks it up*, which may be a fresh session of yourself.
+- **Not a spec**. A spec states what users need and how success is measured, in technology-agnostic terms. The plan cites its IDs and decides how to build it; requirement text is never copied into the plan.
 - **Not write-once**. If the plan turns out wrong about scope or approach, edit it. Mark the change in Decision Log with rationale. Do not invent a new plan to escape an old one's commitments.
 
 ## How a session uses an ExecPlan
 
 The session runs each milestone through the PEV loop (`docs/conventions/pev-loop.md`), the atomic control primitive of this repository:
 
-1. **Plan:** Read the most recent active plan end-to-end. Read Surprises & Discoveries first. Identify the next unflipped milestone. Read its Acceptance Test. If the test does not exist, create it first, in its own commit. If the milestone has constraint fields (`Allowed Reads`, `Allowed Writes`, `Requires`, `Risk Tier`), verify them. If the milestone touches a Tier C path, add to Awaiting Steering and end the session.
+1. **Plan:** Read the most recent active plan end-to-end. Read Surprises & Discoveries first. Identify the next unflipped milestone. Read its Acceptance Test. If the plan is spec-backed, read the milestone's cited scenarios and the spec's Assumptions first, and cite the scenario ID in the test. If the test does not exist, create it first, in its own commit. If the milestone has constraint fields (`Allowed Reads`, `Allowed Writes`, `Requires`, `Risk Tier`), verify them. If the milestone touches a Tier C path, add to Awaiting Steering and end the session.
 
 2. **Execute:** Implement against the test (subagent A). Commit when the test passes, with `Plan:` and `Decision:` trailers. Run structural tests before proceeding — including the test-first gate (`.claude/tests/test_test_first_gate.py`). Log any deviations as implementation notes (`docs/conventions/implementation-notes.md`). Add consequential decisions to the Decision Log. If architectural, promote to an ADR.
 
